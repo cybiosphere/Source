@@ -484,12 +484,12 @@ void CAnimMammal::nextDay(bool doQuickAgeing)
   // get older
   if (isAlive())
   {
-    if (getGestationBabyNumber() > 0)
-    {
-      increaseGestationTime(1); 
-    }
     if (!doQuickAgeing)
     {
+      if (getGestationBabyNumber() > 0)
+      {
+        increaseGestationTime(1); 
+      }
       tryParthenogenesis();
     }
   }
@@ -959,31 +959,31 @@ void CAnimMammal::tryParthenogenesis()
 
 int CAnimMammal::getGestationMaxNumber()
 {
-  return ((int)getParameterNoCheck(m_id_GestationNumberRange)->getMax());
+  return (cybio_round(getParameterNoCheck(m_id_GestationNumberRange)->getMax()));
 }
 
 int CAnimMammal::getGestationMinNumber()
 {
-  return ((int)getParameterNoCheck(m_id_GestationNumberRange)->getMin());
+  return (cybio_round(getParameterNoCheck(m_id_GestationNumberRange)->getMin()));
 }
 
 int CAnimMammal::getGestationNominalNumber()
 {
-  return max((int)getParameterNoCheck(m_id_GestationNumberRange)->getValNominal(), 1);
+  return max(cybio_round(getParameterNoCheck(m_id_GestationNumberRange)->getValNominal()), 1);
 }
 
 int CAnimMammal::getGestationBabyNumber()
 {
-  return ((int)getParameterNoCheck(m_id_GestationNumberRange)->getVal());
+  return (cybio_round(getParameterNoCheck(m_id_GestationNumberRange)->getVal()));
 }
 
 void CAnimMammal::setGestationBabyNumber(int nbBaby)
 {
-  getParameterNoCheck(m_id_GestationNumberRange)->setVal(nbBaby);
+  getParameterNoCheck(m_id_GestationNumberRange)->setVal((double)nbBaby);
 }
 
 int CAnimMammal::getGestationTime()
 {
-  return ((int)getParameterNoCheck(m_id_GestationTime)->getVal());
+  return (cybio_round(getParameterNoCheck(m_id_GestationTime)->getVal()));
 }
 

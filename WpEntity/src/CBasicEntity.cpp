@@ -1557,7 +1557,14 @@ bool CBasicEntity::moveToLayerIfPossible(size_t newLayer)
 {
   if (newLayer != m_Layer)
   {
-    return jumpToStepCoord(m_StepCoord, true, newLayer, true);
+    if (m_pBiotop != NULL)
+    {
+      return jumpToStepCoord(m_StepCoord, true, newLayer, true);
+    }
+    else
+    {
+      m_Layer = newLayer;
+    }
   }
   return true;
 }
