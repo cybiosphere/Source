@@ -646,7 +646,7 @@ size_t CSensorViewIdentifyFar::GetSubCaptorSubIndexForEscapeSpeed(Identification
     else if (identity < IDENTIFICATION_STATIC_NUMBER_TYPE)
       return invalidIndex;
     else
-      return (IDENTIFICATION_STATIC_NUMBER_TYPE + (identity - IDENTIFICATION_STATIC_NUMBER_TYPE) * VIEW_IDENTIFY_SIZE_PER_DYNAMIC) + 1;
+      return (IDENTIFICATION_STATIC_NUMBER_TYPE + (identity - IDENTIFICATION_STATIC_NUMBER_TYPE) * VIEW_IDENTIFY_SIZE_PER_DYNAMIC) + 2;
 }
 
 size_t CSensorViewIdentifyFar::GetSubCaptorSubIndexForApproachSpeed(IdentificationType_e identity)
@@ -656,7 +656,7 @@ size_t CSensorViewIdentifyFar::GetSubCaptorSubIndexForApproachSpeed(Identificati
   else if (identity < IDENTIFICATION_STATIC_NUMBER_TYPE)
     return invalidIndex;
   else
-    return (IDENTIFICATION_STATIC_NUMBER_TYPE + (identity - IDENTIFICATION_STATIC_NUMBER_TYPE) * VIEW_IDENTIFY_SIZE_PER_DYNAMIC) + 2;
+    return (IDENTIFICATION_STATIC_NUMBER_TYPE + (identity - IDENTIFICATION_STATIC_NUMBER_TYPE) * VIEW_IDENTIFY_SIZE_PER_DYNAMIC) + 1;
 }
 
 size_t CSensorViewIdentifyFar::GetSubCaptorSubIndexForDirLeft(IdentificationType_e identity)

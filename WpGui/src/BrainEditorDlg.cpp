@@ -30,6 +30,9 @@ distribution.
 #include "BrainEditorDlg.h"
 #include "CEntityFactory.h"
 #include "FindStrDlg.h"
+#include "AttractorDlg.h"
+#include "CWizardBrain.h"
+
 #ifdef _DEBUG
 #define new DEBUG_NEW
 #undef THIS_FILE
@@ -94,6 +97,7 @@ BEGIN_MESSAGE_MAP(CBrainEditorDlg, CDialog)
   ON_BN_CLICKED(IDC_DELTA_CHECK1, OnCheckColorizeDeltaFromBirth)
   ON_BN_CLICKED(IDC_DELTA_CHECK2, OnCheckColorizeDeltaWithOther)
 	//}}AFX_MSG_MAP
+  ON_BN_CLICKED(IDC_BUTTON_ATTRACTOR, &CBrainEditorDlg::OnBnClickedButtonAttractor)
 END_MESSAGE_MAP()
 
 /////////////////////////////////////////////////////////////////////////////
@@ -154,7 +158,8 @@ void CBrainEditorDlg::OnSize(UINT nType, int cx, int cy)
 
   if (m_BrainGrid.m_hWnd != NULL)
   {
-    m_BrainGrid.MoveWindow(10, 50, cx - 20, cy - 60, true);
+    int iDpi = GetDpiForWindow(this->m_hWnd);
+    m_BrainGrid.MoveWindow(MulDiv(10, iDpi, 96), MulDiv(50, iDpi, 96), cx - MulDiv(20, iDpi, 96), cy - MulDiv(60, iDpi, 96), true);
     UpdateWindow();
     m_BrainGrid.Refresh();
   }
@@ -372,4 +377,19 @@ void CBrainEditorDlg::OnCheckColorizeDeltaWithOther()
   }
   this->UpdateData(false);
   ColorizeDeltaFromReference();
+}
+
+void CBrainEditorDlg::OnBnClickedButtonAttractor()
+{
+  CAttractorDlg attractorDlg;
+  long nResp = attractorDlg.DoModal();
+  if (nResp == IDOK)
+  {
+    CWizardBrain brainWiz(((CAnimal*)m_pBrain->GetEntity()));
+    bool followMode = attractorDlg.GetOptionFollow();
+    brainWiz.AddVisualIdentifyBonus(attractorDlg.GetSliderValue(), attractorDlg.GetLayer(),
+      attractorDlg.GetIdentificationType(), followMode, followMode, followMode, followMode);
+    brainWiz.ApplyBonusListOnBrain(attractorDlg.GetOptionReset());
+    m_BrainGrid.RefreshNeuronMatrixData();
+  }
 }

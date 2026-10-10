@@ -629,7 +629,7 @@ size_t CSensorViewIdentify::GetSubCaptorSubIndexForEscapeSpeed(IdentificationTyp
     else if (identity < IDENTIFICATION_STATIC_NUMBER_TYPE)
       return invalidIndex;
     else
-      return (IDENTIFICATION_STATIC_NUMBER_TYPE + (identity - IDENTIFICATION_STATIC_NUMBER_TYPE) * VIEW_IDENTIFY_SIZE_PER_DYNAMIC) + 1;
+      return (IDENTIFICATION_STATIC_NUMBER_TYPE + (identity - IDENTIFICATION_STATIC_NUMBER_TYPE) * VIEW_IDENTIFY_SIZE_PER_DYNAMIC) + 2;
 }
 
 size_t CSensorViewIdentify::GetSubCaptorSubIndexForApproachSpeed(IdentificationType_e identity)

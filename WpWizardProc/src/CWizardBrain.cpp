@@ -124,12 +124,16 @@ CWizardBrain::~CWizardBrain()
 }
 
 
-bool CWizardBrain::ApplyBonusListOnBrain()
+bool CWizardBrain::ApplyBonusListOnBrain(bool doResetPreviousLevels)
 {
   if (m_pBrain == NULL)
     return false;
 
   ApplyIdentifyBonusList();
+  if (doResetPreviousLevels)
+  {
+    ResetPreviousLevelsForBonusList();
+  }
   ApplyBrainBonusList();
 
   CompleteViewSecondaryEntities();
@@ -137,6 +141,35 @@ bool CWizardBrain::ApplyBonusListOnBrain()
   return true;
 }
 
+bool CWizardBrain::ResetPreviousLevelsForBonusList()
+{
+  if (m_pBrain == NULL)
+    return false;
+
+  int bonusCount = 0;
+  BrainMatrixBonus_t* pBonus;
+
+  for (int i = 0; i < m_tBrainMatrixBonus.GetSize(); i++)
+  {
+    pBonus = m_tBrainMatrixBonus[i];
+    int row, column;
+    int foundRowCount = 0;
+    row = m_pBrain->GetBrainMatrixRowIndex(pBonus->sensorUniqueId, pBonus->sensorUniqueIdRange, pBonus->subCaptorIndex, pBonus->timeHistory, foundRowCount);
+
+    while (row >= 0)
+    {
+      foundRowCount = 0;
+      for (column = 0; column < m_pBrain->GetNumberReaction(); column++)
+      {
+        m_pBrain->GetDecisionNeuronTable()->SetNeuronTableData(row, column, 1.0);
+      }
+      foundRowCount++;
+      row = m_pBrain->GetBrainMatrixRowIndex(pBonus->sensorUniqueId, pBonus->sensorUniqueIdRange, pBonus->subCaptorIndex, pBonus->timeHistory, foundRowCount);
+    }
+  }
+  m_pBrain->GetDecisionNeuronTable()->NormalizeNeuronMatrix();
+  return true;
+}
 
 bool CWizardBrain::ApplyBrainBonus(BrainMatrixBonus_t* pBonus)
 {
@@ -149,7 +182,6 @@ bool CWizardBrain::ApplyBrainBonus(BrainMatrixBonus_t* pBonus)
   bool resu = false;
 
   row = m_pBrain->GetBrainMatrixRowIndex( pBonus->sensorUniqueId, pBonus->sensorUniqueIdRange, pBonus->subCaptorIndex, pBonus->timeHistory, foundRowCount);
-  //string titi = m_pBrain->GetRowLabel(row);
 
   while (row >= 0)
   {
@@ -330,8 +362,6 @@ int CWizardBrain::ApplyBrainBonusList()
     return false;
 
   int bonusCount = 0;
-  int row = 0;
-  int column = 0;
   BrainMatrixBonus_t* pBonus;
 
   // Apply bonus
@@ -1179,7 +1209,7 @@ bool CWizardBrain::AddVisualIdentifyBonus ( int bonusRate,
             // Adjacent attraction
             // In front: Do action
             AddBrainBonusInList(curSensUid, offsetEntityF0, subOffsetProxy,   targetReacUid, targetReacRange, bonusRate);
-            AddBrainBonusInList(curSensUid, offsetEntityF0, subOffsetEscape,  targetReacUid, targetReacRange, bonusRate/2);
+            AddBrainBonusInList(curSensUid, offsetEntityF0, subOffsetEscape,  targetReacUid, targetReacRange, bonusRate/8);
             AddBrainBonusInList(curSensUid, offsetEntityF0, subOffsetAppraoch,targetReacUid, targetReacRange, bonusRate/2);
             AddBrainBonusInList(curSensUid, offsetEntityF0, subOffsetdirLeft, targetReacUid, targetReacRange, bonusRate/4);
             AddBrainBonusInList(curSensUid, offsetEntityF0, subOffsetdirRight,targetReacUid, targetReacRange, bonusRate/4);
@@ -1274,8 +1304,8 @@ bool CWizardBrain::AddVisualIdentifyBonus ( int bonusRate,
             // Close attraction
             // In front: Walk
             AddBrainBonusInList(curSensUid, offsetEntityF0, subOffsetProxy,   UID_BASE_REACT_MOVEFORWARD, 11, bonusRate/4);
-            AddBrainBonusInList(curSensUid, offsetEntityF0, subOffsetEscape,  UID_BASE_REACT_MOVEFORWARD, 11, bonusRate/4);
-            AddBrainBonusInList(curSensUid, offsetEntityF0, subOffsetAppraoch,UID_BASE_REACT_MOVEFORWARD, 11, bonusRate / 4);
+            AddBrainBonusInList(curSensUid, offsetEntityF0, subOffsetEscape,  UID_BASE_REACT_MOVEFORWARD, 11, bonusRate/2);
+            AddBrainBonusInList(curSensUid, offsetEntityF0, subOffsetAppraoch,UID_BASE_REACT_MOVEFORWARD, 11, bonusRate/8);
             AddBrainBonusInList(curSensUid, offsetEntityF0, subOffsetdirLeft, UID_BASE_REACT_MOVEFORWARD, 11, bonusRate/4);
             AddBrainBonusInList(curSensUid, offsetEntityF0, subOffsetdirRight,UID_BASE_REACT_MOVEFORWARD, 11, bonusRate/4);
             AddBrainBonusInList(curSensUid, offsetEntityF0, subOffsetdirLeft, UID_BASE_REACT_TURNLEFT,     1, bonusRate/8);
@@ -1283,8 +1313,8 @@ bool CWizardBrain::AddVisualIdentifyBonus ( int bonusRate,
             if (doRun)
             {
               AddBrainBonusInList(curSensUid, offsetEntityF0, subOffsetProxy,   UID_BASE_REACT_MOVEFORWARD + 12, 200, bonusRate/6);
-              AddBrainBonusInList(curSensUid, offsetEntityF0, subOffsetEscape,  UID_BASE_REACT_MOVEFORWARD + 12, 200, bonusRate/6);
-              AddBrainBonusInList(curSensUid, offsetEntityF0, subOffsetAppraoch,UID_BASE_REACT_MOVEFORWARD + 12, 200, bonusRate / 6);
+              AddBrainBonusInList(curSensUid, offsetEntityF0, subOffsetEscape,  UID_BASE_REACT_MOVEFORWARD + 12, 200, bonusRate/4);
+              AddBrainBonusInList(curSensUid, offsetEntityF0, subOffsetAppraoch,UID_BASE_REACT_MOVEFORWARD + 12, 200, bonusRate/8);
             }
 
             // On the Left: Turn left
@@ -1383,8 +1413,8 @@ bool CWizardBrain::AddVisualIdentifyBonus ( int bonusRate,
       subOffsetProxy = CSensorViewIdentifyFar::GetSubCaptorSubIndexForProximity(identity);
       if (isMoving)
       {
-        subOffsetAppraoch = CSensorViewIdentify::GetSubCaptorSubIndexForApproachSpeed(identity);
-        subOffsetEscape   = CSensorViewIdentify::GetSubCaptorSubIndexForEscapeSpeed(identity);
+        subOffsetAppraoch = CSensorViewIdentifyFar::GetSubCaptorSubIndexForApproachSpeed(identity);
+        subOffsetEscape   = CSensorViewIdentifyFar::GetSubCaptorSubIndexForEscapeSpeed(identity);
       }
       if (isDirLeft)
       {
@@ -1401,7 +1431,7 @@ bool CWizardBrain::AddVisualIdentifyBonus ( int bonusRate,
         // In front: Walk
         AddBrainBonusInList(curSensUid, offsetEntityF0, subOffsetProxy,   UID_BASE_REACT_MOVEFORWARD, 11, bonusRate/4);
         AddBrainBonusInList(curSensUid, offsetEntityF0, subOffsetEscape,  UID_BASE_REACT_MOVEFORWARD, 11, bonusRate/4);
-        AddBrainBonusInList(curSensUid, offsetEntityF0, subOffsetAppraoch,UID_BASE_REACT_MOVEFORWARD, 11, bonusRate / 4);
+        AddBrainBonusInList(curSensUid, offsetEntityF0, subOffsetAppraoch,UID_BASE_REACT_MOVEFORWARD, 11, bonusRate/8);
         AddBrainBonusInList(curSensUid, offsetEntityF0, subOffsetdirLeft, UID_BASE_REACT_MOVEFORWARD, 11, bonusRate/4);
         AddBrainBonusInList(curSensUid, offsetEntityF0, subOffsetdirRight,UID_BASE_REACT_MOVEFORWARD, 11, bonusRate/4);
         AddBrainBonusInList(curSensUid, offsetEntityF0, subOffsetdirLeft, UID_BASE_REACT_TURNLEFT,     1, bonusRate/8);
@@ -1410,7 +1440,7 @@ bool CWizardBrain::AddVisualIdentifyBonus ( int bonusRate,
         {
           AddBrainBonusInList(curSensUid, offsetEntityF0, subOffsetProxy,   UID_BASE_REACT_MOVEFORWARD + 12, 200, bonusRate/6);
           AddBrainBonusInList(curSensUid, offsetEntityF0, subOffsetEscape,  UID_BASE_REACT_MOVEFORWARD + 12, 200, bonusRate/6);
-          AddBrainBonusInList(curSensUid, offsetEntityF0, subOffsetAppraoch,UID_BASE_REACT_MOVEFORWARD + 12, 200, bonusRate / 6);
+          AddBrainBonusInList(curSensUid, offsetEntityF0, subOffsetAppraoch,UID_BASE_REACT_MOVEFORWARD + 12, 200, bonusRate/10);
         }
 
         // On the Left: Turn left

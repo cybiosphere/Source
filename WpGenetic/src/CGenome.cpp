@@ -47,6 +47,7 @@ CGenome::CGenome(ClassType_e classType, string specieName)
   m_SpecieName = specieName;
   m_SexualPairIndex = invalidIndex;
   m_bSexualDimorphism = false;
+  m_specieSignature = 0;
   m_tPair.resize(0);
 }
 
@@ -56,6 +57,7 @@ CGenome::CGenome(CGenome& model)
   m_SpecieName = model.m_SpecieName;
   m_SexualPairIndex = model.m_SexualPairIndex;
   m_bSexualDimorphism = model.m_bSexualDimorphism;
+  m_specieSignature = model.m_specieSignature;
   CPairOfChromosome* tempPair = NULL;
   for (size_t  i = 0; i < model.m_tPair.size(); i++)
   {
@@ -70,6 +72,7 @@ CGenome::CGenome(CGenome& mother, CGenome& father, double crossoverRate)
   m_SpecieName = mother.m_SpecieName;
   m_SexualPairIndex = mother.m_SexualPairIndex;
   m_bSexualDimorphism = mother.m_bSexualDimorphism;
+  m_specieSignature = mother.m_specieSignature;
   CPairOfChromosome* tempPair = NULL;
   for (size_t i = 0; i < mother.m_tPair.size(); i++)
   {

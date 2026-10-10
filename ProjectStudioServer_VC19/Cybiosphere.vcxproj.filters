@@ -100,6 +100,15 @@
     <Filter Include="WpClanNetwork\SrcClan">
       <UniqueIdentifier>{694e28f2-a198-480e-b365-48e15d98f60f}</UniqueIdentifier>
     </Filter>
+    <Filter Include="WpWizardProc">
+      <UniqueIdentifier>{38c39eaa-c75d-4dcb-93c9-c5f1ce82544d}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="WpWizardProc\SrcWizardProc">
+      <UniqueIdentifier>{a1a4a241-1c8c-4b73-b159-04abbc49615c}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="WpWizardProc\IncWizardProc">
+      <UniqueIdentifier>{1d4e468b-88bb-4c9f-984c-6d9cbb483fb7}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <Image Include="..\WpGui\res\anim.bmp">
@@ -781,6 +790,12 @@
     <ClInclude Include="..\WpGui\inc\FindStrDlg.h">
       <Filter>WpGui\IncGui</Filter>
     </ClInclude>
+    <ClInclude Include="..\WpWizardProc\inc\CWizardBrain.h">
+      <Filter>WpWizardProc\IncWizardProc</Filter>
+    </ClInclude>
+    <ClInclude Include="..\WpGui\inc\AttractorDlg.h">
+      <Filter>WpGui\IncGui</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="..\WpGui\src\ActionButton.cpp">
@@ -1079,6 +1094,15 @@
     </ClCompile>
     <ClCompile Include="..\WpGui\src\FindStrDlg.cpp">
       <Filter>WpGui\SrcGui</Filter>
+    </ClCompile>
+    <ClCompile Include="..\WpWizardProc\src\CWizardBrain.cpp">
+      <Filter>WpWizardProc\SrcWizardProc</Filter>
+    </ClCompile>
+    <ClCompile Include="..\WpGui\src\AttracorDlg.cpp">
+      <Filter>WpGui\SrcGui</Filter>
+    </ClCompile>
+    <ClCompile Include="..\WPGUI\INC\BRAINEDITORDLG.CPP">
+      <Filter>Project2D\Src2D</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>

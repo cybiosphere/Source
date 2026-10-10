@@ -91,6 +91,8 @@ protected:
 	afx_msg void OnCheckColorizeDeltaWithOther();
 	//}}AFX_MSG
 	DECLARE_MESSAGE_MAP()
+public:
+	afx_msg void OnBnClickedButtonAttractor();
 };
 
 //{{AFX_INSERT_LOCATION}}

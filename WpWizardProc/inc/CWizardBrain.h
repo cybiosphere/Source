@@ -66,8 +66,9 @@ public:
 	virtual ~CWizardBrain();
 
     int  ApplyDefaultBonusOnBrain();
-    bool ApplyBonusListOnBrain();
+    bool ApplyBonusListOnBrain(bool doResetPreviousLevels = false);
 
+    bool ResetPreviousLevelsForBonusList();
     bool AddBrainBonusInList( DWORD sensorUId, int offset, int suboffset, DWORD reactionUniqueId, int reactionRange, int bonus);
     bool AddIdentifyBonusInList( DWORD sensorUId, int offset, IdentificationType_e  identity, int bonus);
 
@@ -116,6 +117,7 @@ private:
     CArray<BrainMatrixBonus_t*,BrainMatrixBonus_t*> m_tBrainMatrixBonus;
     CArray<IdentificationMatrixBonus_t*,IdentificationMatrixBonus_t*> m_tIdentificationMatrixBonus;
 
+    bool ResetPreviousLevelsForBonus(BrainMatrixBonus_t* pBonus);
     bool ApplyBrainBonus(BrainMatrixBonus_t* pBonus);
     bool ApplyIdentifyBonus(IdentificationMatrixBonus_t* pBonus);
     bool ApplyMemoryFeedbackBonus(int level);

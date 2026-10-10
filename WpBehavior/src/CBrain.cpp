@@ -1666,7 +1666,7 @@ bool CBrain::GetVectorIdentifyThresholds (neuroneValType &highThreshold, neurone
   }
 
   // compute avarage
-  avarageVal = avarageVal/IDENTIFICATION_NUMBER_TYPE;
+  avarageVal = avarageVal / (double)IDENTIFICATION_NUMBER_TYPE;
 
   // Process threshold value for selection 
   // (Allows to take a decison not the best choice, but among the good choices
