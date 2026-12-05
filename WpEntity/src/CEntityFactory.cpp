@@ -182,8 +182,8 @@ CBasicEntity* CEntityFactory::createCloneEntity(CBasicEntity* pModelEntity)
   CGenericParam* pModelParam;
   for (size_t i = 0; i < pNewEntity->getNumParameter(); i++)
   {
-    pParam = pNewEntity->getParameter(i);
-    pModelParam = pModelEntity->getParameter(i);
+    pParam = pNewEntity->getParameterNoCheck(i);
+    pModelParam = pModelEntity->getParameterNoCheck(i);
     pParam->setValMin(pModelParam->getMin());
     pParam->setValMax(pModelParam->getMax());
     pParam->setValNominal(pModelParam->getValNominal());

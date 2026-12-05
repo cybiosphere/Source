@@ -96,14 +96,14 @@ private:
   size_t          m_nFocusObjectsSect6;
   size_t          m_nFocusObjectsSect7;
   size_t          m_nFocusObjectsSect8;
-  EntityViewIdentifyWeight_t m_pEntityViewIdentifyTab[MAX_FOUND_ENTITIES];
+  EntityViewIdentifyWeight_t m_pEntityViewIdentifyTab[MAX_FOUND_ENTITIES]{};
 
 //---------------------------------------------------------------------------
 // associations
 //---------------------------------------------------------------------------
 private:
   CBrainAnimal* m_pBrain;
-  EntityViewIdentifyWeight_t m_followedEntityWeight;
+  EntityViewIdentifyWeight_t m_followedEntityWeight{};
   CBasicEntity*              m_pFollowedEntity;
 
 

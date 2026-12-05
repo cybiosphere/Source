@@ -260,10 +260,16 @@ bool CSensorViewIdentify::Scan45degSector(size_t stimulationTabOffset,
   CMatrix* pFoundIdentitiesMatrix = NULL;
   int relativeSpeed;
   int relativeAngle;
+  entitySignatureType currentEntitySignature;
   double curWeight;
   double viewChance;
   entitySignatureType previousEntitySignature = 0;
   double currentSunlight{ pBiotop->getSunlight() };
+  const auto brainFocusedEntityId = m_pBrain->getBrainFocusedEntityId();
+  const auto animalVigilance = pAnimal->getVigilance();
+  const auto animalDirection = pAnimal->getDirection();
+  const bool evaluateDistance = m_bDistanceEval;
+  const bool hasExtendedRange = (m_nRange > 1);
   bool isBrainFocussedEntity{ false };
 
   // Find entities according to angle, distance and layer:
@@ -273,12 +279,13 @@ bool CSensorViewIdentify::Scan45degSector(size_t stimulationTabOffset,
   for (i = 0; i < biotopFoundIds.nbFoundIds; i++)
   {
     pCurEntity = tFoundIds[i].pEntity;
-    isBrainFocussedEntity = (pCurEntity->getId() == m_pBrain->getBrainFocusedEntityId());
+    isBrainFocussedEntity = (pCurEntity->getId() == brainFocusedEntityId);
+    currentEntitySignature = pCurEntity->getEntitySignature();
 
-    if (!isBrainFocussedEntity && (m_nRange > 1)) // keep seeing focused and just in front entities
+    if (!isBrainFocussedEntity && hasExtendedRange) // keep seeing focused and just in front entities
     {
       // view chance depends on vigliance, target camouflage and sunlight. TBD can include view accuity of entity and distance
-      viewChance = pAnimal->getVigilance() - pCurEntity->getCamouflage();
+      viewChance = animalVigilance - pCurEntity->getCamouflage();
       if (currentSunlight < 10)
         viewChance = viewChance/2; 
     }
@@ -291,21 +298,21 @@ bool CSensorViewIdentify::Scan45degSector(size_t stimulationTabOffset,
     {
       m_pEntityViewIdentifyTab[i].index = i;
       m_pEntityViewIdentifyTab[i].pEntity = pCurEntity;
-      m_pEntityViewIdentifyTab[i].signature = pCurEntity->getEntitySignature();
+      m_pEntityViewIdentifyTab[i].signature = currentEntitySignature;
 
       offset = 0;
-      if (isBrainFocussedEntity || (pCurEntity->getEntitySignature() != previousEntitySignature)) // CPU optim
+      if (isBrainFocussedEntity || (currentEntitySignature != previousEntitySignature)) // CPU optim
       {
         pFoundIdentitiesMatrix = m_pBrain->ComputeAndGetIdentification(pCurEntity);
-        previousEntitySignature = pCurEntity->getEntitySignature();
+        previousEntitySignature = currentEntitySignature;
       }
       relativeSpeed = pAnimal->getRelativeSpeed(pCurEntity);
-      relativeAngle = (pAnimal->getDirection() + 8 - pCurEntity->getDirection()) % 8 - 4;
+      relativeAngle = (animalDirection + 8 - pCurEntity->getDirection()) % 8 - 4;
 
       for (identityIdx=0; identityIdx<IDENTIFICATION_STATIC_NUMBER_TYPE; identityIdx++)
       {
         curWeight = (*pFoundIdentitiesMatrix)(identityIdx,0);
-        if ((curWeight!=0) && m_bDistanceEval) // iclude distance in weight
+        if ((curWeight!=0) && evaluateDistance) // iclude distance in weight
           m_pEntityViewIdentifyTab[i].weightTab[offset] = (curWeight + curWeight/ tFoundIds[i].distance);
         else
           m_pEntityViewIdentifyTab[i].weightTab[offset] = curWeight; 
@@ -318,7 +325,7 @@ bool CSensorViewIdentify::Scan45degSector(size_t stimulationTabOffset,
         if (curWeight!=0)
         {
           // 1 presence and distance
-          if (m_bDistanceEval) // iclude distance in weight
+          if (evaluateDistance) // iclude distance in weight
             m_pEntityViewIdentifyTab[i].weightTab[offset] = (curWeight + curWeight / tFoundIds[i].distance);
           else
             m_pEntityViewIdentifyTab[i].weightTab[offset] = curWeight;

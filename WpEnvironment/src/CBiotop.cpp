@@ -863,17 +863,17 @@ CBasicEntity* CBiotop::findEntity(const Point_t& searchCoord, size_t layer)
 {
   if (isCoordValid(searchCoord,layer))
   {
-#ifdef WIN32
-    // CPU optim: Color is only for Gui. No need in console mode
-    colorizeSearchNoCheckCoord(searchCoord);
-#endif
-    return m_tBioGrid[searchCoord.x][searchCoord.y][layer].pEntity;   
+    return findEntityNoCheckCoord(searchCoord, layer);
   }
   return NULL;
 }
 
 CBasicEntity* CBiotop::findEntityNoCheckCoord(const Point_t& searchCoord, size_t layer)
 {
+#ifdef WIN32
+  // CPU optim: Color is only for Gui. No need in console mode
+  colorizeSearchNoCheckCoord(searchCoord);
+#endif
   return m_tBioGrid[searchCoord.x][searchCoord.y][layer].pEntity;
 }
 
@@ -892,7 +892,7 @@ void CBiotop::putEntityInList(BiotopFoundIds_t& foundIds, size_t distanceToSet, 
 
 void CBiotop::putEntityInListOptim(BiotopFoundIds_t& foundIds, size_t distanceToSet, Point_t searchCoord, size_t layer, bool includeWater)
 {
-  CBasicEntity* pCurEntity = findEntity(searchCoord, layer);
+  CBasicEntity* pCurEntity = findEntityNoCheckCoord(searchCoord, layer);
   if ((pCurEntity != NULL) && !pCurEntity->isToBeRemoved() && (includeWater || (pCurEntity->getId() != ENTITY_ID_WATER)))
   {
     if (foundIds.nbFoundIds >= MAX_FOUND_ENTITIES)
@@ -1056,6 +1056,8 @@ const BiotopFoundIds_t& CBiotop::findEntities(const Point_t& centerCoord, UCHAR 
   int i, j;
   int startCoordx = (int)centerCoord.x;
   int startCoordy = (int)centerCoord.y;
+  const int dimensionX = (int)m_Dimension.x;
+  const int dimensionY = (int)m_Dimension.y;
   int threadNum = omp_get_thread_num();
   BiotopFoundIds_t& foundIds = m_BiotopFoundIdsArray[threadNum];
   foundIds.nbFoundIds = 0;
@@ -1065,9 +1067,9 @@ const BiotopFoundIds_t& CBiotop::findEntities(const Point_t& centerCoord, UCHAR 
     int starty = startCoordy;
     int endy = startCoordy;
     int offset = 0;
-    for (i = startCoordx + 1; i <= startCoordx + distance;i++)
+    for (i = startCoordx + 1; i <= startCoordx + distance && i < dimensionX;i++)
     {
-      for (j = starty; j <= endy; j++)
+      for (j = (starty < 0 ? 0 : starty); j <= endy && j < dimensionY; j++)
       {
         curCoord.x = i;
         curCoord.y = j;
@@ -1084,9 +1086,9 @@ const BiotopFoundIds_t& CBiotop::findEntities(const Point_t& centerCoord, UCHAR 
     int starty = startCoordy + 1;
     int endy = startCoordy + 1;
     int offset = 0;
-    for (i = startCoordx + 1; i <= startCoordx + distance;i++)
+    for (i = startCoordx + 1; i <= startCoordx + distance && i < dimensionX;i++)
     {
-      for (j = starty; j <= endy; j++)
+      for (j = starty; j <= endy && j < dimensionY; j++)
       {
         curCoord.x = i;
         curCoord.y = j;
@@ -1105,9 +1107,9 @@ const BiotopFoundIds_t& CBiotop::findEntities(const Point_t& centerCoord, UCHAR 
     int startx = startCoordx;
     int endx = startCoordx;
     int offset = 0;
-    for (j = startCoordy + 1; j <= startCoordy + distance; j++)
+    for (j = startCoordy + 1; j <= startCoordy + distance && j < dimensionY; j++)
     {
-      for (i = startx; i <= endx; i++)
+      for (i = (startx < 0 ? 0 : startx); i <= endx && i < dimensionX; i++)
       {
         curCoord.x = i;
         curCoord.y = j;
@@ -1124,9 +1126,9 @@ const BiotopFoundIds_t& CBiotop::findEntities(const Point_t& centerCoord, UCHAR 
     int starty = startCoordy + 1;
     int endy = startCoordy + 1;
     int offset = 0;
-    for (i = startCoordx - 1; i >= startCoordx - distance ; i--)
+    for (i = startCoordx - 1; i >= startCoordx - distance && i >= 0; i--)
     {
-      for (j = starty; j <= endy; j++)
+      for (j = (starty < 0 ? 0 : starty); j <= endy && j < dimensionY; j++)
       {
         curCoord.x = i;
         curCoord.y = j;
@@ -1145,9 +1147,9 @@ const BiotopFoundIds_t& CBiotop::findEntities(const Point_t& centerCoord, UCHAR 
     int starty = startCoordy;
     int endy = startCoordy;
     int offset = 0;
-    for (i = startCoordx - 1; i >= startCoordx - distance; i--)
+    for (i = startCoordx - 1; i >= startCoordx - distance && i >= 0; i--)
     {
-      for (j = starty; j <= endy; j++)
+      for (j = (starty < 0 ? 0 : starty); j <= endy && j < dimensionY; j++)
       {
         curCoord.x = i;
         curCoord.y = j;
@@ -1164,9 +1166,9 @@ const BiotopFoundIds_t& CBiotop::findEntities(const Point_t& centerCoord, UCHAR 
     int starty = startCoordy - 1;
     int endy = startCoordy - 1;
     int offset = 0;
-    for (i = startCoordx - 1; i >= startCoordx - distance; i--)
+    for (i = startCoordx - 1; i >= startCoordx - distance && i >= 0; i--)
     {
-      for (j = starty; j >= endy; j--)
+      for (j = (starty >= dimensionY ? dimensionY - 1 : starty); j >= endy && j >= 0; j--)
       {
         curCoord.x = i;
         curCoord.y = j;
@@ -1185,9 +1187,9 @@ const BiotopFoundIds_t& CBiotop::findEntities(const Point_t& centerCoord, UCHAR 
     int startx = startCoordx;
     int endx = startCoordx;
     int offset = 0;
-    for (j = startCoordy - 1; j >= startCoordy - distance; j--)
+    for (j = startCoordy - 1; j >= startCoordy - distance && j >= 0; j--)
     {
-      for (i = startx; i <= endx; i++)
+      for (i = (startx < 0 ? 0 : startx); i <= endx && i < dimensionX; i++)
       {
         curCoord.x = i;
         curCoord.y = j;
@@ -1204,9 +1206,9 @@ const BiotopFoundIds_t& CBiotop::findEntities(const Point_t& centerCoord, UCHAR 
     int starty = startCoordy - 1;
     int endy = startCoordy - 1;
     int offset = 0;
-    for (i = startCoordx + 1; i <= startCoordx + distance; i++)
+    for (i = startCoordx + 1; i <= startCoordx + distance && i < dimensionX; i++)
     {
-      for (j = starty; j >= endy; j--)
+      for (j = (starty >= dimensionY ? dimensionY - 1 : starty); j >= endy && j >= 0; j--)
       {
         curCoord.x = i;
         curCoord.y = j;
@@ -1231,6 +1233,8 @@ const BiotopFoundIds_t& CBiotop::findFarEntities(const Point_t& centerCoord, UCH
   int i, j;
   int startCoordx = (int)centerCoord.x;
   int startCoordy = (int)centerCoord.y;
+  const int dimensionX = (int)m_Dimension.x;
+  const int dimensionY = (int)m_Dimension.y;
   int threadNum = omp_get_thread_num();
   BiotopFoundIds_t& foundIds = m_BiotopFoundIdsArray[threadNum];
   foundIds.nbFoundIds = 0;
@@ -1240,19 +1244,16 @@ const BiotopFoundIds_t& CBiotop::findFarEntities(const Point_t& centerCoord, UCH
     int starty = startCoordy;
     int endy = startCoordy;
     int offset = 0;
-    for (i = startCoordx + 1; i <= startCoordx + rangeMax;i++)
+    for (i = startCoordx + 1; i <= startCoordx + rangeMax && i < dimensionX;i++)
     {
       entityDist = i - startCoordx;
       if (entityDist >= rangeMin)
       {
-        for (j = starty; j <= endy; j++)
+        for (j = (starty < 0 ? 0 : starty); j <= endy && j < dimensionY; j++)
         {
           curCoord.x = i;
           curCoord.y = j;
-          if (isCoordValid(curCoord))
-          {
-            putEntitiesInListAllLayersOptim(foundIds, entityDist, curCoord, includeWater);
-          }
+          putEntitiesInListAllLayersOptim(foundIds, entityDist, curCoord, includeWater);
         }
       }
       // Enlarge y range 1 time over 2
@@ -1266,19 +1267,16 @@ const BiotopFoundIds_t& CBiotop::findFarEntities(const Point_t& centerCoord, UCH
     int starty = startCoordy + 1;
     int endy = startCoordy + 1;
     int offset = 0;
-    for (i = startCoordx + 1; i <= startCoordx + rangeMax;i++)
+    for (i = startCoordx + 1; i <= startCoordx + rangeMax && i < dimensionX;i++)
     {
-      for (j = starty; j <= endy; j++)
+      for (j = starty; j <= endy && j < dimensionY; j++)
       {
         curCoord.x = i;
         curCoord.y = j;
         entityDist = cybio_max(i - startCoordx, j - startCoordy);
         if (entityDist >= rangeMin)
         {
-          if (isCoordValid(curCoord))
-          {
-            putEntitiesInListAllLayersOptim(foundIds, entityDist, curCoord, includeWater);
-          }
+          putEntitiesInListAllLayersOptim(foundIds, entityDist, curCoord, includeWater);
         }
       }
       // Enlarge y range
@@ -1294,19 +1292,16 @@ const BiotopFoundIds_t& CBiotop::findFarEntities(const Point_t& centerCoord, UCH
     int startx = startCoordx;
     int endx = startCoordx;
     int offset = 0;
-    for (j = startCoordy + 1; j <= startCoordy + rangeMax;j++)
+    for (j = startCoordy + 1; j <= startCoordy + rangeMax && j < dimensionY;j++)
     {
       entityDist = j - startCoordy;
       if (entityDist >= rangeMin)
       {
-        for (i = startx; i <= endx; i++)
+        for (i = (startx < 0 ? 0 : startx); i <= endx && i < dimensionX; i++)
         {
           curCoord.x = i;
           curCoord.y = j;
-          if (isCoordValid(curCoord))
-          {
-            putEntitiesInListAllLayersOptim(foundIds, entityDist, curCoord, includeWater);
-          }
+          putEntitiesInListAllLayersOptim(foundIds, entityDist, curCoord, includeWater);
         }
       }
       // Enlarge y range 1 time over 2
@@ -1320,19 +1315,16 @@ const BiotopFoundIds_t& CBiotop::findFarEntities(const Point_t& centerCoord, UCH
     int starty = startCoordy + 1;
     int endy = startCoordy + 1;
     int offset = 0;
-    for (i = startCoordx - 1; i >= startCoordx - rangeMax; i--)
+    for (i = startCoordx - 1; i >= startCoordx - rangeMax && i >= 0; i--)
     {
-      for (j = starty; j <= endy; j++)
+      for (j = (starty < 0 ? 0 : starty); j <= endy && j < dimensionY; j++)
       {
         curCoord.x = i;
         curCoord.y = j;
         entityDist = cybio_max(startCoordx - i, j - startCoordy);
         if (entityDist >= rangeMin)
         {
-          if (isCoordValid(curCoord))
-          {
-            putEntitiesInListAllLayersOptim(foundIds, entityDist, curCoord, includeWater);
-          }
+          putEntitiesInListAllLayersOptim(foundIds, entityDist, curCoord, includeWater);
         }
       }
       // Enlarge y range
@@ -1348,19 +1340,16 @@ const BiotopFoundIds_t& CBiotop::findFarEntities(const Point_t& centerCoord, UCH
     int starty = startCoordy;
     int endy = startCoordy;
     int offset = 0;
-    for (i = startCoordx - 1; i >= startCoordx - rangeMax; i--)
+    for (i = startCoordx - 1; i >= startCoordx - rangeMax && i >= 0; i--)
     {
       entityDist = startCoordx - i;
       if (entityDist>=rangeMin)
       {
-        for (j = starty; j <= endy; j++)
+        for (j = (starty < 0 ? 0 : starty); j <= endy && j < dimensionY; j++)
         {
           curCoord.x = i;
           curCoord.y = j;
-          if (isCoordValid(curCoord))
-          {
-            putEntitiesInListAllLayersOptim(foundIds, entityDist, curCoord, includeWater);
-          }
+          putEntitiesInListAllLayersOptim(foundIds, entityDist, curCoord, includeWater);
         }
       }
       // Enlarge y range 1 time over 2
@@ -1374,19 +1363,16 @@ const BiotopFoundIds_t& CBiotop::findFarEntities(const Point_t& centerCoord, UCH
     int starty = startCoordy - 1;
     int endy = startCoordy - 1;
     int offset = 0;
-    for (i = startCoordx - 1; i >= startCoordx - rangeMax; i--)
+    for (i = startCoordx - 1; i >= startCoordx - rangeMax && i >= 0; i--)
     {
-      for (j = starty; j >= endy; j--)
+      for (j = (starty >= dimensionY ? dimensionY - 1 : starty); j >= endy && j >= 0; j--)
       {
         curCoord.x = i;
         curCoord.y = j;
         entityDist = cybio_max(startCoordx - i, startCoordy - j);
         if (entityDist >= rangeMin)
         {
-          if (isCoordValid(curCoord))
-          {
-            putEntitiesInListAllLayersOptim(foundIds, entityDist, curCoord, includeWater);
-          }
+          putEntitiesInListAllLayersOptim(foundIds, entityDist, curCoord, includeWater);
         }
       }
       // Enlarge y range
@@ -1402,19 +1388,16 @@ const BiotopFoundIds_t& CBiotop::findFarEntities(const Point_t& centerCoord, UCH
     int startx = startCoordx;
     int endx = startCoordx;
     int offset = 0;
-    for (j = startCoordy - 1; j >= startCoordy - rangeMax; j--)
+    for (j = startCoordy - 1; j >= startCoordy - rangeMax && j >= 0; j--)
     {
       entityDist = startCoordy - j;
       if (entityDist >= rangeMin)
       {
-        for (i = startx; i <= endx; i++)
+        for (i = (startx < 0 ? 0 : startx); i <= endx && i < dimensionX; i++)
         {
           curCoord.x = i;
           curCoord.y = j;
-          if (isCoordValid(curCoord))
-          {
-            putEntitiesInListAllLayersOptim(foundIds, entityDist, curCoord, includeWater);
-          }
+          putEntitiesInListAllLayersOptim(foundIds, entityDist, curCoord, includeWater);
         }
       }
       // Enlarge y range 1 time over 2
@@ -1428,19 +1411,16 @@ const BiotopFoundIds_t& CBiotop::findFarEntities(const Point_t& centerCoord, UCH
     int starty = startCoordy - 1;
     int endy = startCoordy - 1;
     int offset = 0;
-    for (i = startCoordx + 1; i <= startCoordx + rangeMax;i++)
+    for (i = startCoordx + 1; i <= startCoordx + rangeMax && i < dimensionX;i++)
     {
-      for (j = starty; j >= endy; j--)
+      for (j = (starty >= dimensionY ? dimensionY - 1 : starty); j >= endy && j >= 0; j--)
       {
         curCoord.x = i;
         curCoord.y = j;
         entityDist = cybio_max(i - startCoordx, startCoordy - j);
         if (entityDist>=rangeMin)
         {
-          if (isCoordValid(curCoord))
-          {
-            putEntitiesInListAllLayersOptim(foundIds, entityDist, curCoord, includeWater);
-          }
+          putEntitiesInListAllLayersOptim(foundIds, entityDist, curCoord, includeWater);
         }
       }
       // Enlarge y range
@@ -1745,7 +1725,7 @@ void CBiotop::nextSecondForAllAnimalsSingleProcess(void)
   for (i = 0; i < getNbOfAnimals(); i++)
   {
     pEntity = m_tEntity[i];
-    if (pEntity != NULL)
+    if ((pEntity != NULL) && (!pEntity->isToBeRemoved()))
     {
       pEntity->nextSecond();
     }
@@ -1761,7 +1741,7 @@ void CBiotop::nextSecondForAllAnimalsMultiProcess(void)
   for (i = 0; i < getNbOfAnimals(); i++)
   {
     pEntity = m_tEntity[i];
-    if (pEntity != NULL)
+    if ((pEntity != NULL) && (!pEntity->isToBeRemoved()))
     {
       pEntity->nextSecond();
     }
@@ -2942,19 +2922,41 @@ void CBiotop::spawnEntitiesRandomly(CBasicEntity* pModelEntity, int coverRate)
   Point_t coord;
   if (pModelEntity != NULL)
   {
-    size_t nbEntities = m_Dimension.x * m_Dimension.y * coverRate / 100000;
-    for (size_t i = 0; i < nbEntities; i++)
+    size_t nbEntitiesTry{ 0 };
+    size_t nbEntitiesAdd{ 0 };
+    if (pModelEntity->getGenome()->isParasiteGenome())
     {
-      coord.x = getRandInt(m_Dimension.x) + 2;
-      coord.y = getRandInt(m_Dimension.y) + 2;
-      CBasicEntity* pNewEntity = CEntityFactory::createCloneEntity(pModelEntity);
-      if (addEntity(pNewEntity, coord, pModelEntity->getLayer()) == false)
+      nbEntitiesTry = getNbOfAnimals() * coverRate;
+      for (size_t i = 0; i < nbEntitiesTry; i++)
       {
-        delete pNewEntity;
+        size_t randIndex = getRandInt(getNbOfAnimals());
+        CBasicEntity* pNewEntity = getEntityByIndex(randIndex);
+        if (pNewEntity->tryInfectionByParasite(pModelEntity))
+        {
+          nbEntitiesAdd++;
+        }
+      }
+    }
+    else
+    {
+      nbEntitiesTry = m_Dimension.x * m_Dimension.y * coverRate / 100000;
+      for (size_t i = 0; i < nbEntitiesTry; i++)
+      {
+        coord.x = getRandInt(m_Dimension.x) + 2;
+        coord.y = getRandInt(m_Dimension.y) + 2;
+        CBasicEntity* pNewEntity = CEntityFactory::createCloneEntity(pModelEntity);
+        if (addEntity(pNewEntity, coord, pModelEntity->getLayer()) == false)
+        {
+          delete pNewEntity;
+        }
+        else
+        {
+          nbEntitiesAdd++;
+        }
       }
     }
     CYBIOCORE_LOG_TIME(m_BioTime);
-    CYBIOCORE_LOG("BIOTOP - Spread entities randomly : %d %ss\n", nbEntities, pModelEntity->getLabel().c_str());
+    CYBIOCORE_LOG("BIOTOP - Spread entities randomly : %d %ss\n", nbEntitiesAdd, pModelEntity->getLabel().c_str());
   }
   else
   {

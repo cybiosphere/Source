@@ -256,12 +256,10 @@ private:
   BiotopSquare_t** m_tBioSquare;  // Contain the info for all surfaces in biotop
 
   std::vector<BiotopFoundIds_t>  m_BiotopFoundIdsArray;  // structure to store temporarily found entities 
-
-  //        3   2   1    
-  //          \ | /          
-  //        4 --+-->0     
-  //          / | \       
-  //        5   6   7      
+      
+  //          3 2 1          
+  //          4 * 0     
+  //          5 6 7           
   //       m_WindDirection
   int m_WindDirection;
   int m_WindStrenght; // 0,1 or 2

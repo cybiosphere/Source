@@ -228,7 +228,7 @@ bool CIdentifyChecker::NextCheck()
 
   m_pEntity->getBrain()->ComputeAndGetIdentification(pTargetEntity, false);
   CMatrix* pOutVector = m_pEntity->getBrain()->GetIdentifyOutputVect();
-  double highThreshold = 0, midThreshold = 0, lowThreshold = 0;
+  neuroneValType highThreshold = 0, midThreshold = 0, lowThreshold = 0;
   m_pEntity->getBrain()->GetVectorIdentifyThresholds(highThreshold, midThreshold, lowThreshold);
 
   m_resultInfo += FormatString("CHECK - entity=%s\n", pTargetEntity->getLabel().c_str());

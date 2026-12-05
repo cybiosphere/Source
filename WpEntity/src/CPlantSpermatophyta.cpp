@@ -570,8 +570,8 @@ bool CPlantSpermatophyta::autoClone()
   CGenericParam* pModelParam;
   for (size_t i = 0; i < pChildEntity->getNumParameter(); i++)
   {
-    pParam = pChildEntity->getParameter(i);
-    pModelParam = getParameter(i);
+    pParam = pChildEntity->getParameterNoCheck(i);
+    pModelParam = getParameterNoCheck(i);
     pParam->setValMin(pModelParam->getMin());
     pParam->setValMax(pModelParam->getMax());
     pParam->setValNominal(pModelParam->getValNominal());

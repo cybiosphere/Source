@@ -127,18 +127,18 @@ void CNeuronMatrix::ComputeVectorChoice(CMatrix& pVectorInput, CMatrix& pVectorC
 
   // Reset pVectorChoice
   size_t i, j;
-  for (i = 0; i < pVectorChoice.RowNo(); i++)
-  {
-    pVectorChoice(i, 0) = 0;
-  }
+  const size_t inputRowNo = pVectorInput.RowNo();
+  const size_t choiceRowNo = pVectorChoice.RowNo();
+  pVectorChoice.Null();
   // Compute pVectorChoice
-  for (i = 0; i < pVectorInput.RowNo(); i++)
+  for (i = 0; i < inputRowNo; i++)
   {
-    if (pVectorInput(i, 0) != 0)
+    const auto inputValue = pVectorInput(i, 0);
+    if (inputValue != 0)
     {
-      for (j = 0; j < pVectorChoice.RowNo(); j++)
+      for (j = 0; j < choiceRowNo; j++)
       {
-        pVectorChoice(j, 0) += m_mNeuronTable(i, j) * pVectorInput(i, 0);
+        pVectorChoice(j, 0) += m_mNeuronTable(i, j) * inputValue;
       }
     }
   }

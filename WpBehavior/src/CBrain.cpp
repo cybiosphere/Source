@@ -454,6 +454,9 @@ bool CBrain::PollAllSensors(void)
   int bonusRate;
   size_t cpt = 0;
   size_t i;
+  const size_t inputHistory = m_nInputHistory;
+  const size_t inputSensors = m_nInputSensors;
+  const double historyWeight = m_historyWeight;
 
   for (auto pSensor : m_tSensors)
   {
@@ -461,9 +464,9 @@ bool CBrain::PollAllSensors(void)
     for (i = 0; i < vectSensorVal.size(); i++)
     {
       // Fill pass input (shift all InputSensors blocks down, and *m_historyWeight to give less weight to pass)
-      for (int hist=(int)m_nInputHistory-1; hist>0; hist--)
+      for (int hist=(int)inputHistory-1; hist>0; hist--)
       {
-        m_vCurrentDecisionInput(hist*m_nInputSensors+cpt,0) = m_vCurrentDecisionInput((hist-1)*m_nInputSensors+cpt,0)*m_historyWeight;
+        m_vCurrentDecisionInput(hist*inputSensors+cpt,0) = m_vCurrentDecisionInput((hist-1)*inputSensors+cpt,0)*historyWeight;
       }
 
       // Fill new InputSensors and add purpose bonus
@@ -1280,7 +1283,7 @@ bool CBrain::MemorizeExperience(feedbackValType currentFeedback, double learning
   if (currentFeedback > MAX_FEEDBACK_VAL)
   {
     CYBIOCORE_LOG_TIME(GetEntity()->getBiotop()->getBiotopTime());
-    CYBIOCORE_LOG("BRAIN - warning MemorizeExperience :currentFeedback too big: %f\n", currentFeedback);
+    CYBIOCORE_LOG("BRAIN  - WARNING MemorizeExperience: currentFeedback %f too big\n", currentFeedback);
     currentFeedback = MAX_FEEDBACK_VAL;
   }
   else if (currentFeedback < -MAX_FEEDBACK_VAL)
@@ -2070,9 +2073,9 @@ bool CBrain::SelectAndReachNewHomeInGeoMapIfNeeded()
   CreateGeoMapArroudGridPosition(newHomeGridPosition);
 
   CYBIOCORE_LOG_TIME(m_pEntity->getBiotop()->getBiotopTime());
-  CYBIOCORE_LOG("BRAIN  - Animal %s is moving Home from x=%d y=%d to x=%d y=%d\n", 
-    this->GetEntity()->getLabel().c_str(), previousHomeGridPosition.x, previousHomeGridPosition.y,
-    newHomeGridPosition.x, newHomeGridPosition.y);
+  CYBIOCORE_LOG("BRAIN  - Animal %s sex %s is moving Home from x=%d y=%d to x=%d y=%d\n", 
+    GetEntity()->getLabel().c_str(), GetEntity()->getSexString().c_str(), 
+    previousHomeGridPosition.x, previousHomeGridPosition.y, newHomeGridPosition.x, newHomeGridPosition.y);
 
   // Memorize purpos regroup o target position
   CPurpose* pPurpose = GetPurposeByTriggerSensor(UID_BASE_SENS_SMELL, OdorTypeToIndex(m_pEntity->getOdor()));
